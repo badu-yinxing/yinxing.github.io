@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>张剪辑 - 视觉创意作品集</title>
+    <style>
+        /* --- 全局设置 --- */
+        :root {
+            --bg-color: #050507; /* 极深灰背景 */
+            --card-bg: rgba(255, 255, 255, 0.05); /* 玻璃拟态背景 */
+            --accent-gradient: linear-gradient(135deg, #FF2E93, #AD00FF, #00E5FF); /* 霓虹渐变 */
+            --text-main: #ffffff;
+            --text-sub: #a1a1aa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden; /* 防止横向滚动 */
+        }
+
+        /* 背景装饰光晕 (营造氛围感) */
+        .ambient-light {
+            position: fixed;
+            top: -20%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(173, 0, 255, 0.15), transparent 70%);
+            filter: blur(80px);
+            z-index: -1;
+            animation: float 10s infinite alternate;
+        }
+        
+        .ambient-light-2 {
+            position: fixed;
+            bottom: -20%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(0, 229, 255, 0.1), transparent 70%);
+            filter: blur(80px);
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* --- 容器 --- */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- 头部区域 --- */
+        header {
+            padding: 100px 0 60px;
+            text-align: center;
+        }
+
+        h1.name {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+            /* 文字渐变效果 */
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        p.tagline {
+            font-size: 1.2rem;
+            color: var(--text-sub);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* --- 通用区块样式 --- */
+        section {
+            margin-bottom: 80px;
+        }
+
+        h2.section-title {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            border-left: 4px solid #AD00FF; /* 左侧紫色装饰条 */
+            padding-left: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* --- 关于我 & 技能 (玻璃卡片风格) --- */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .about-text {
+            color: #d1d1d1;
+            font-size: 1.05rem;
+        }
+
+        /* 技能标签 */
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skill-tag {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- 视频作品占位符 --- */
+        .video-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        .video-item {
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .video-placeholder {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* 模拟播放按钮 */
+        .play-btn {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .play-btn::after {
+            content: '';
+            display: block;
+            width: 0; 
+            height: 0; 
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-left: 16px solid #fff;
+            margin-left: 4px;
+        }
+
+        .video-item:hover .play-btn {
+            background: #AD00FF;
+            transform: scale(1.1);
+            border-color: #AD00FF;
+        }
+
+        .video-title {
+            padding: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* --- 工作经历 --- */
+        .job-item {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .job-item:last-child {
+            border-bottom: none;
+        }
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .company {
+            font-weight: bold;
+            color: #fff;
+        }
+        .date {
+            color: #00E5FF; /* 青色日期 */
+            font-size: 0.9rem;
+        }
+        .role {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+        }
+
+        /* --- 底部 --- */
+        footer {
+            text-align: center;
+            padding: 60px 0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-sub);
+            font-size: 0.9rem;
+        }
+
+        .contact-link {
+            color: #fff;
+            text-decoration: none;
+            border-bottom: 1px dashed #666;
+            transition: color 0.3s;
+        }
+        .contact-link:hover {
+            color: #00E5FF;
+            border-color: #00E5FF;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 600px) {
+            h1.name { font-size: 2.5rem; }
+            .container { padding: 0 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景光效 -->
+    <div class="ambient-light"></div>
+    <div class="ambient-light-2"></div>
+
+    <div class="container">
+        <!-- 顶部 Header -->
+        <header>
+            <h1 class="name">张剪辑</h1>
+            <p class="tagline">电商剪辑师 | 让你的产品会说话</p>
+        </header>
+
+        <!-- 关于我 -->
+        <section id="about">
+            <h2 class="section-title">关于我</h2>
+            <div class="glass-card">
+                <p class="about-text">
+                    拥有5年电商视频制作经验，擅长通过快节奏剪辑和视觉特效提升产品转化率。我相信好的视频不仅仅是画面的拼接，更是情绪的传递和商业价值的放大。致力于用镜头语言解决营销痛点。
+                </p>
+            </div>
+        </section>
+
+        <!-- 我的视频作品 -->
+        <section id="portfolio">
+            <h2 class="section-title">精选案例</h2>
+            <div class="video-grid">
+                
+                <!-- 视频 1 -->
+                <div class="video-item">
+                    <div class="video-placeholder">
+                        <div class="play-btn"></div>
+                    </div>
+                    <div class="video-title">某品牌护肤品 30秒高光时刻混剪</div>
+                </div>
+
+                <!-- 视频 2 -->
+                <div class="video-item">
+                    <div class="video-placeholder">
+                        <div class="play-btn"></div>
+                    </div>
+                    <div class="video-title">数码产品 3D 渲染与实拍结合宣传片</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 技能栈 -->
+        <section id="skills">
+            <h2 class="section-title">专业技能</h2>
+            <div class="glass-card">
+                <div class="skills-container">
+                    <span class="skill-tag">Premiere Pro</span>
+                    <span class="skill-tag">After Effects</span>
+                    <span class="skill-tag">DaVinci Resolve</span>
+                    <span class="skill-tag">C4D 基础</span>
+                    <span class="skill-tag">商业调色</span>
+                    <span class="skill-tag">节奏卡点</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 工作经历 -->
+        <section id="experience">
+            <h2 class="section-title">工作经历</h2>
+            <div class="glass-card">
+                <div class="job-item">
+                    <div class="job-header">
+                        <span class="company">杭州XX电子商务有限公司</span>
+                        <span class="date">2021 - 至今</span>
+                    </div>
+                    <div class="role">资深视频剪辑师 | 负责美妆类目短视频产出，月均爆款视频 10+</div>
+                </div>
+                <div class="job-item">
+                    <div class="job-header">
+                        <span class="company">上海XX广告传媒</span>
+                        <span class="date">2018 - 2021</span>
+                    </div>
+                    <div class="role">后期制作 | 参与多个知名品牌TVC广告后期合成</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 底部联系方式 -->
+        <footer>
+            <p>期待与您的合作</p>
+            <p style="margin-top: 10px;">
+                联系邮箱：<a href="mailto:18109568423@163.com" class="contact-link">18109568423@163.com</a>
+            </p>
+        </footer>
+    </div>
+
+</body>
+</html>
